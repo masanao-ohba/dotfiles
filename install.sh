@@ -5,6 +5,10 @@ cd "$(dirname "$0")"
 # === Configuration ===
 DRY_RUN=false
 
+# .config modules that must be linked as a whole directory rather than stowed.
+# See symlink_config_dir() for why.
+DIR_LINK_MODULES=("nvim" "wezterm" "lazygit")
+
 # === Argument Parsing ===
 # Parse --dry-run / -n flag first, collect remaining args as modules
 MODULES=()
@@ -65,6 +69,13 @@ stow_root_module() {
   fi
 }
 
+# Test whether a .config module must be linked as a directory
+# Usage: is_dir_link_module <name>
+is_dir_link_module() {
+  local name="$1"
+  [[ " ${DIR_LINK_MODULES[*]} " == *" $name "* ]]
+}
+
 # Symlink a .config submodule as a single directory link
 # For tools that read ~/.config/<name>/ (e.g. nvim): plain stow unfolds the
 # package contents into ~/.config/ and drops the <name>/ level, so the tool
@@ -108,8 +119,8 @@ if [ ${#MODULES[@]} -gt 0 ]; then
   for arg in "${MODULES[@]}"; do
     if [ "$arg" = "claude" ] || [ "$arg" = ".claude" ]; then
       stow_claude_module || log "⚠️  Module not found: claude"
-    elif [ "$arg" = "nvim" ]; then
-      symlink_config_dir "$arg" || log "⚠️  Module not found: nvim"
+    elif is_dir_link_module "$arg"; then
+      symlink_config_dir "$arg" || log "⚠️  Module not found: $arg"
     elif ! stow_config_module "$arg" && ! stow_root_module "$arg"; then
       log "⚠️  Module not found: $arg"
     fi
@@ -152,7 +163,11 @@ if [ -d ".config" ]; then
   for sub in .config/*; do
     [ -d "$sub" ] || continue
     name=$(basename "$sub")
-    stow_config_module "$name"
+    if is_dir_link_module "$name"; then
+      symlink_config_dir "$name"
+    else
+      stow_config_module "$name"
+    fi
   done
 fi
 
