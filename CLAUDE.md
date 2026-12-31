@@ -67,7 +67,7 @@ The `install.sh` script follows this sequence:
 1. Stow the `brew/` directory to place `.Brewfile` in `$HOME`
 2. Install Homebrew if it doesn't exist
 3. Run `brew bundle` to install all packages
-4. Link `.config/*` subdirectories into `~/.config/`: modules listed in `DIR_LINK_MODULES` (nvim, wezterm, lazygit) as whole-directory symlinks, the rest with stow
+4. Link `.config/*` subdirectories into `~/.config/`: modules listed in `DIR_LINK_MODULES` (nvim, wezterm, lazygit, starship, yabai, skhd) as whole-directory symlinks, the rest with stow
 5. Stow remaining directories (excluding install.sh, .git, .gitmodules, README.md, .config, and brew) to `$HOME`
 
 ## Architecture Notes

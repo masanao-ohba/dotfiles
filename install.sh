@@ -7,7 +7,7 @@ DRY_RUN=false
 
 # .config modules that must be linked as a whole directory rather than stowed.
 # See symlink_config_dir() for why.
-DIR_LINK_MODULES=("nvim" "wezterm" "lazygit")
+DIR_LINK_MODULES=("nvim" "wezterm" "lazygit" "starship" "yabai" "skhd")
 
 # === Argument Parsing ===
 # Parse --dry-run / -n flag first, collect remaining args as modules
